@@ -1,0 +1,373 @@
+/* Millhouse Green Bowling Club - site stylesheet.
+   All styling lives here: pages carry no inline styles, so the CSP can omit
+   'unsafe-inline' (spec SEC-13). Colours: spec DES-01. */
+
+/* ---------- Fonts ---------- */
+/* Kept on our own site, so no page waits for another website (spec DES-02,
+   PERF-06). "swap" shows the text straight away in a standard font, then
+   changes it when these arrive. Each file covers every weight used. */
+@font-face {
+  font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("fonts/inter.woff2") format("woff2");
+}
+@font-face {
+  font-family: 'Libre Baskerville'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("fonts/libre-baskerville.woff2") format("woff2");
+}
+
+/* ---------- Tokens and base ---------- */
+:root {
+  --primary: #1F4D36;
+  --accent: #D9B23E;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #F6F3EA; color: #222018; }
+h1, h2, h3 { font-family: 'Libre Baskerville', Georgia, serif; margin: 0; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Page shell ---------- */
+.page { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+.site-main { flex: 1 0 auto; }
+.container { max-width: 1180px; margin: 0 auto; }
+.container--narrow { max-width: 720px; }
+.section { padding: 76px 24px; }
+.bg-cream { background: #FAF8F1; }
+.bg-sand { background: #F0EBDC; }
+.bg-green { background: var(--primary); color: #FAF8F1; }
+
+/* ---------- Header and navigation ---------- */
+/* Finish (spec DES-10): light falling on the logo, darker edges, faint
+   mown-green stripes and a fine grain, closed by a gold hairline that fades
+   out at both ends. Top layer first. */
+.site-header {
+  position: sticky; top: 0; z-index: 50; color: #FAF8F1;
+  background-color: var(--primary);
+  background-image:
+    url("images/grain.svg"),
+    radial-gradient(ellipse 34% 180% at 16% 0%, rgba(255,255,236,0.06), transparent 70%),
+    radial-gradient(ellipse 120% 260% at 50% 0%, transparent 55%, rgba(4,16,10,0.32) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.016) 0 84px, rgba(0,0,0,0.016) 84px 168px),
+    linear-gradient(180deg, #23553C 0%, #1F4D36 60%, #1B4530 100%);
+  box-shadow: 0 10px 28px -14px rgba(6,18,12,0.55);
+}
+.site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(217,178,62,0.55) 22%, rgba(217,178,62,0.55) 78%, transparent 100%);
+}
+.brand svg { filter: drop-shadow(0 0 6px rgba(217,178,62,0.28)); }
+.site-header-inner { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name { font-family: 'Libre Baskerville', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+.brand-sub { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; opacity: 0.9; }
+.nav-desktop { display: none; gap: 20px; flex-wrap: wrap; }
+/* Hover: a gold hairline grows from the centre (the current page keeps its
+   solid underline instead). */
+.nav-link {
+  font-size: 13.5px; font-weight: 500; padding-bottom: 3px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 50% 100% / 0 1px;
+  transition: background-size 0.3s ease, color 0.3s ease;
+}
+.nav-link:hover { background-size: 100% 1px; color: #FFFFFF; }
+.nav-link[aria-current="page"] { background-size: 0 1px; }
+@media (prefers-reduced-motion: reduce) { .nav-link { transition: none; } }
+.nav-toggle { display: flex; background: transparent; border: 1px solid rgba(250,248,241,0.4); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+#mobileNav { display: none; flex-direction: column; padding: 4px 24px 18px; gap: 14px; border-top: 1px solid rgba(250,248,241,0.15); }
+#mobileNav.open { display: flex; }
+.mobile-nav-link { font-size: 15px; font-weight: 500; }
+nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+@media (min-width: 860px) {
+  .nav-desktop { display: flex !important; }
+  .nav-toggle { display: none !important; }
+}
+
+/* ---------- Heroes ---------- */
+/* Below 1200px the photo sits above the text panel. From 1200px the photo fills
+   the hero and the panel sits on the right, clear of the bowls (spec DES-06).
+   The two layouts use different crops: see the <picture> in the hero partials. */
+.hero { position: relative; overflow: hidden; background: var(--primary); }
+.hero--home { --photo-h: clamp(220px, 42vw, 380px); }
+.hero--inner { --photo-h: clamp(170px, 30vw, 280px); }
+.hero-img { position: absolute; top: 0; left: 0; width: 100%; height: var(--photo-h); object-fit: cover; object-position: 45% 36%; display: block; z-index: 0; }
+.hero-shade { position: absolute; top: 0; left: 0; right: 0; height: var(--photo-h); background: rgba(9,25,17,0.15); z-index: 1; }
+.hero-container { position: relative; z-index: 2; padding-top: var(--photo-h); }
+.hero-panel { background: rgba(31,77,54,0.9); color: #FAF8F1; display: flex; flex-direction: column; border-top: 4px solid var(--accent); }
+.hero--home .hero-panel { gap: 20px; padding: 34px 24px 40px; }
+.hero--inner .hero-panel { gap: 12px; padding: 26px 24px 30px; }
+@media (min-width: 1200px) {
+  .hero { display: flex; align-items: center; }
+  .hero--home { min-height: 600px; }
+  .hero--inner { min-height: clamp(360px, 24vw, 600px); }
+  .hero-img { height: 100%; object-position: 25% 35%; }
+  .hero-shade { height: auto; bottom: 0; }
+  .hero-container { max-width: 1180px; margin: 0 auto; width: 100%; display: flex; justify-content: flex-end; }
+  .hero--home .hero-container { padding: 64px 24px; }
+  .hero--inner .hero-container { padding: 48px 24px; }
+  .hero-panel { width: 540px; border-top: none; border-left: 4px solid var(--accent); }
+  .hero--home .hero-panel { gap: 22px; padding: 44px 40px; }
+  .hero--inner .hero-panel { gap: 14px; padding: 36px 40px; }
+}
+.hero-eyebrow { font-size: 12.5px; text-transform: uppercase; color: #E8C766; }
+.hero--home .hero-eyebrow { letter-spacing: 3px; font-weight: 600; }
+.hero--inner .hero-eyebrow { letter-spacing: 2.5px; font-weight: 700; }
+.hero-title { font-weight: 700; }
+.hero--home .hero-title { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.1; }
+.hero--inner .hero-title { font-size: clamp(28px, 3.8vw, 40px); line-height: 1.15; }
+.hero-intro { line-height: 1.6; color: rgba(250,248,241,0.9); max-width: 620px; }
+.hero--home .hero-intro { font-size: 16.5px; }
+.hero--inner .hero-intro { font-size: 15px; }
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- Buttons and links ---------- */
+.btn-gold { background: var(--accent); color: #1C1A10; font-weight: 600; font-size: 14.5px; padding: 13px 26px; border-radius: 4px; }
+.btn-ghost { border: 1.5px solid rgba(250,248,241,0.6); background: transparent; color: #FAF8F1; font-weight: 600; font-size: 14.5px; font-family: inherit; padding: 13px 26px; border-radius: 4px; cursor: pointer; }
+.btn-pill { background: var(--primary); color: #FAF8F1; font-weight: 600; font-size: 14px; padding: 12px 26px; border-radius: 999px; display: inline-block; border: none; font-family: inherit; cursor: pointer; }
+.btn-pill--icon { padding: 12px 24px; display: inline-flex; align-items: center; gap: 8px; }
+.link-button { background: transparent; border: none; padding: 0; font: inherit; color: var(--primary); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* ---------- Shared text ---------- */
+.eyebrow { font-size: 12.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+.section-title { font-size: clamp(26px, 3.4vw, 36px); margin-top: 10px; color: #1C1A10; }
+.body-text { font-size: 15.5px; line-height: 1.75; color: #4A4738; }
+
+/* ---------- Cards (light backgrounds) ---------- */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.card { background: #FFFFFF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.15s, box-shadow 0.15s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,30,20,0.12); }
+.card--bordered { border: 1px solid rgba(20,40,30,0.08); }
+.card-title { font-family: inherit; font-weight: 700; font-size: 14.5px; color: #1C1A10; }
+.card-text { font-size: 13.5px; color: #6B6657; line-height: 1.5; }
+
+/* ---------- Panels (green backgrounds) ---------- */
+.panel-card { background: rgba(250,248,241,0.06); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.panel-title { font-family: inherit; font-weight: 700; font-size: 15px; }
+.panel-text { font-size: 13.5px; color: rgba(250,248,241,0.8); }
+
+/* ---------- Home: about ---------- */
+.about-layout { display: flex; flex-wrap: wrap; gap: 48px; }
+.about-text { flex: 1 1 320px; min-width: 0; }
+.about-text .section-title + .body-text { margin-top: 18px; }
+.about-text .body-text + .body-text { margin-top: 14px; }
+.about-features { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.about-features .card { padding: 22px; }
+
+/* ---------- Find Us ---------- */
+.map-link { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 16px 40px rgba(20,30,20,0.14); border: 1px solid rgba(20,40,30,0.08); position: relative; }
+.map-img { display: block; width: 100%; height: 420px; object-fit: cover; }
+.map-badge { position: absolute; right: 16px; bottom: 16px; background: var(--primary); color: #FAF8F1; font-weight: 600; font-size: 13.5px; padding: 9px 18px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+.map-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 22px; }
+.map-credit { text-align: center; font-size: 12.5px; color: #4A4738; margin: 18px 0 0; }
+.map-credit a { text-decoration: underline; }
+
+/* ---------- Matches and events ---------- */
+/* Club news: a result or achievement, shown above the events and fixtures. */
+.news-card { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; background: rgba(250,248,241,0.06); border-radius: 16px; padding: 16px; margin-bottom: 32px; border-left: 4px solid var(--accent); }
+.news-photo { flex: 1 1 300px; max-width: 420px; margin: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 30px rgba(6,18,12,0.35); }
+.news-photo img { display: block; width: 100%; height: auto; }
+.news-body { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 8px 0; }
+.news-meta { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; color: #E8C766; }
+.news-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; }
+/* Newsletter (Communications): the same card without a photo, with a download button. */
+.newsletter-card { justify-content: space-between; padding: 26px 28px; }
+.newsletter-card .news-body { flex-basis: 320px; padding: 0; }
+.newsletter-card .news-text { max-width: 560px; }
+.newsletter-download { flex: 0 0 auto; max-width: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 9px; }
+.newsletter-download:hover { background: #E8C766; }
+@media (max-width: 700px) { .newsletter-card { padding: 22px; } .newsletter-download { padding: 13px 14px; } }
+.file-note { font-weight: 500; }
+.news-text { margin: 0; font-size: 15.5px; line-height: 1.65; color: rgba(250,248,241,0.85); max-width: 460px; }
+@media (max-width: 700px) {
+  .news-photo { max-width: none; }
+  .news-body { padding: 0 4px 6px; }
+}
+.matches-layout { display: flex; flex-wrap: wrap; gap: 32px; }
+.event-list { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.event { background: rgba(250,248,241,0.06); border-radius: 16px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
+.event-icon { flex-shrink: 0; margin-top: 2px; }
+.event-title { font-family: inherit; font-weight: 700; font-size: 15px; display: block; }
+.fixtures { flex: 1 1 420px; min-width: 0; background: rgba(250,248,241,0.06); border-radius: 16px; padding: 10px; overflow-x: auto; }
+.fixtures-table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.fixtures-table th { text-align: left; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #E8C766; padding: 14px 16px; border-bottom: 1px solid rgba(250,248,241,0.2); }
+.fixtures-table td { padding: 14px 16px; font-size: 14.5px; border-bottom: 1px solid rgba(250,248,241,0.1); }
+.fixtures-table tbody tr:last-child td { border-bottom: none; }
+.fixture-row:nth-child(even) { background: rgba(31,77,54,0.04); }
+.fixtures-note { font-size: 12.5px; color: rgba(250,248,241,0.8); padding: 12px 16px 4px; margin: 0; }
+.fixtures-note a { color: #E8C766; text-decoration: underline; }
+
+/* ---------- Fundraising: sponsors, grants and members ---------- */
+.section-head { margin-bottom: 32px; }
+.section-intro { margin: 14px 0 0; max-width: 640px; }
+.card-label { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; color: #8A6D1C; font-weight: 700; }
+.card-grid--three { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .card-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sponsor-card { gap: 6px; }
+.figure { font-family: 'Libre Baskerville', Georgia, serif; font-weight: 700; font-size: 30px; line-height: 1.2; color: var(--primary); }
+.sponsor-card .figure { margin-top: auto; padding-top: 6px; }
+.figure--text { font-size: 19px; line-height: 1.9; } /* words in place of a number: lines up with the figures beside it */
+.sponsor-name { font-size: 19px; color: #1C1A10; }
+/* "Become a sponsor" strip under the sponsor cards: text left, button right,
+   aligned to the same left edge as the section heading. */
+.sponsor-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; margin-top: 24px; padding: 24px 28px; border-radius: 14px; background: #F7F4EA; border: 1px solid rgba(20,40,30,0.08); border-left: 4px solid var(--accent); }
+.sponsor-strip-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sponsor-strip-title { font-size: 19px; color: #1C1A10; }
+.sponsor-strip-note { margin: 0; font-size: 14.5px; line-height: 1.5; color: #4A4738; }
+/* Grants: the green section. Gold badge once awarded, outlined while waiting. */
+.bg-green .eyebrow { color: #E8C766; }
+.bg-green .section-title { color: #FAF8F1; }
+.bg-green .section-intro { color: rgba(250,248,241,0.88); }
+.bg-green .figure { color: #E8C766; }
+.grant-card .panel-text { font-size: 14.5px; line-height: 1.6; }
+.grant-name { font-size: 18px; line-height: 1.35; }
+.grant-link { margin-top: auto; padding: 4px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+.status--awarded { color: #1C1A10; background: var(--accent); }
+.status--awaiting { color: #FAF8F1; background: transparent; box-shadow: inset 0 0 0 1px rgba(250,248,241,0.5); }
+/* Feature card: text panel, then a tinted action panel. Stacked on phones;
+   side by side from 860px, split by a hairline, button centred in its panel. */
+.card--feature { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; overflow: hidden; border-left: 4px solid var(--accent); }
+.card--feature:hover { transform: none; box-shadow: 0 10px 24px rgba(20,30,20,0.08); }
+.feature-text { display: flex; flex-direction: column; gap: 14px; padding: 28px clamp(20px, 6vw, 28px) 24px; }
+.feature-text .body-text { margin: 0; font-size: 16px; }
+.feature-head { display: flex; align-items: center; gap: 14px; }
+.feature-icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: rgba(217,178,62,0.16); display: flex; align-items: center; justify-content: center; }
+.feature-title { font-size: clamp(18px, 5.6vw, 22px); color: #1C1A10; }
+.feature-aside { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 28px 28px; text-align: center; background: #F7F4EA; border-top: 1px solid rgba(20,40,30,0.08); }
+.feature-note { margin: 0; font-size: 13px; line-height: 1.5; color: #6B6657; max-width: 260px; }
+@media (min-width: 860px) {
+  .card--feature { grid-template-columns: minmax(0, 1fr) 320px; }
+  .feature-text { padding: 36px 40px; justify-content: center; }
+  .feature-aside { padding: 36px 32px; border-top: none; border-left: 1px solid rgba(20,40,30,0.08); }
+}
+
+/* ---------- Projects ---------- */
+.card-grid--projects { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.project-card { gap: 8px; }
+.project-title { font-family: inherit; font-weight: 700; font-size: 16px; color: #1C1A10; margin-top: 6px; }
+.status-badge { align-self: flex-start; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.status--progress { color: #7A5F14; background: rgba(201,162,39,0.15); }
+.status--planned { color: #3D6B52; background: rgba(31,77,54,0.1); }
+.status--proposed { color: #6B6657; background: rgba(107,102,87,0.12); }
+.status--complete { display: inline-flex; align-items: center; gap: 5px; color: #FAF8F1; background: var(--primary); }
+/* A completed project: full width under the current ones, with its date. */
+.project-card--complete { grid-column: 1 / -1; border-left: 4px solid var(--primary); }
+.project-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.project-date { font-size: 12.5px; font-weight: 600; color: #6B6657; }
+.project-text { margin: 0; font-size: 14.5px; line-height: 1.65; color: #4A4738; max-width: 720px; }
+
+/* ---------- Committee ---------- */
+.card-grid--committee { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); grid-auto-rows: 1fr; }
+.committee-card { flex-direction: row; align-items: center; gap: 14px; padding: 20px 22px; }
+/* The badge is drawn like a bowl: green, lit from the top left, with a gold ring.
+   It holds the person's initials. Left empty, it shows the dot from the club logo. */
+.committee-badge { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--primary) radial-gradient(circle at 34% 26%, #3F7D5C, var(--primary) 58%, #183D2B); box-shadow: inset 0 0 0 3px var(--primary), inset 0 0 0 4.5px var(--accent), 0 2px 5px rgba(20,30,20,0.18); font-family: 'Libre Baskerville', Georgia, serif; font-weight: 700; font-size: 14px; line-height: 1; color: #FAF8F1; }
+.committee-badge:empty::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.committee-name { font-size: 18px; line-height: 1.35; color: #1C1A10; }
+.committee-role { margin: 3px 0 0; font-size: 11px; line-height: 1.5; letter-spacing: 1.2px; text-transform: uppercase; color: #8A6D1C; font-weight: 700; }
+
+/* ---------- Privacy ---------- */
+.privacy .container > .body-text:first-child { margin-top: 0; }
+.privacy h2 { font-size: 20px; margin-top: 32px; color: #1C1A10; }
+.privacy h2:first-of-type { margin-top: 36px; }
+.privacy h2 + .body-text { margin-top: 10px; }
+.privacy-updated { font-size: 13px; color: #6B6657; margin-top: 40px; font-style: italic; }
+
+/* ---------- 404 ---------- */
+.not-found { padding: 120px 24px; background: #FAF8F1; text-align: center; min-height: 70vh; display: flex; align-items: center; }
+.not-found-inner { max-width: 560px; margin: 0 auto; }
+.not-found-text { font-size: 15px; line-height: 1.6; color: #4A4738; margin-top: 12px; }
+.not-found .btn-pill { margin-top: 24px; }
+
+/* ---------- Footer ---------- */
+/* Finish (spec DES-10): warm low light from above, darker edges, the same
+   grain as the header, and the club mark as a faint, cropped watermark with
+   ripples. A faded gold hairline runs along the top, with a small gold
+   "jack" stud at its centre. Top layer first. */
+.site-footer {
+  position: relative; padding: 56px 24px 36px; color: rgba(250,248,241,0.85);
+  background-color: #1C1A10;
+  background-image:
+    url("images/grain.svg"),
+    url("images/footer-mark.svg"),
+    radial-gradient(ellipse 70% 90% at 50% 0%, rgba(255,236,190,0.05), transparent 70%),
+    radial-gradient(ellipse 130% 140% at 50% 30%, transparent 50%, rgba(0,0,0,0.38) 100%);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size: auto, 560px 560px, auto, auto;
+  background-position: 0 0, right -170px bottom -250px, 0 0, 0 0;
+}
+.site-footer::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(217,178,62,0.5) 25%, rgba(217,178,62,0.5) 75%, transparent 100%);
+}
+.site-footer::after {
+  content: ""; position: absolute; left: 50%; top: 0; width: 7px; height: 7px; pointer-events: none;
+  border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px #1C1A10, 0 0 0 4px rgba(217,178,62,0.55);
+}
+@media (max-width: 700px) {
+  .site-footer { background-size: auto, 420px 420px, auto, auto; background-position: 0 0, right -250px bottom -220px, 0 0, 0 0; }
+}
+.footer-cols { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 36px; justify-content: space-between; }
+.footer-brand { flex: 1 1 260px; min-width: 0; }
+.footer-name { font-family: 'Libre Baskerville', serif; font-size: 19px; font-weight: 700; color: #FAF8F1; }
+.footer-address { font-size: 13.5px; line-height: 1.7; color: rgba(250,248,241,0.6); margin-top: 10px; }
+.footer-col { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.footer-heading { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+/* Tap areas (spec A11Y-01): padding makes each footer link 27px tall, and the
+   equal negative margin keeps the desktop layout exactly as it was. Phones get
+   real extra height (see the 700px rule below). */
+.footer-link { font-size: 14px; padding: 5px 0; margin: -5px 0; }
+.footer-link--icon { display: flex; align-items: center; gap: 8px; }
+.footer-link--muted { color: rgba(250,248,241,0.6); }
+.footer-bottom { max-width: 1180px; margin: 36px auto 0; padding-top: 22px; border-top: 1px solid rgba(250,248,241,0.1); display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; font-size: 12.5px; color: rgba(250,248,241,0.65); }
+.footer-bottom-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.footer-bottom-links a { text-decoration: underline; display: inline-block; padding: 6px 0; margin: -6px 0; }
+@media (max-width: 700px) {
+  /* Thumb-sized footer links: 43px tall each. */
+  .footer-col { gap: 0; margin-bottom: -13px; }
+  .footer-link { padding: 13px 0; margin: 0; }
+  .footer-bottom-links a { padding: 14px 0; margin: -14px 0; }
+}
+
+/* ---------- Contact pop-up ---------- */
+#contactModal { display: none; position: fixed; inset: 0; background: rgba(9,20,14,0.65); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+#contactModal.open { display: flex; }
+.modal-box { background: #FAF8F1; border-radius: 16px; max-width: 440px; width: 100%; padding: 36px; position: relative; box-shadow: 0 30px 70px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; cursor: pointer; padding: 6px; line-height: 0; }
+.modal-title { font-family: 'Libre Baskerville', serif; font-size: 22px; color: #1C1A10; margin: 0 0 6px; }
+.modal-intro { font-size: 13.5px; color: #6B6657; margin: 0 0 22px; line-height: 1.5; }
+.contact-form { display: flex; flex-direction: column; gap: 14px; }
+.contact-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #1C1A10; }
+.contact-form input, .contact-form textarea { font-size: 14px; padding: 10px 12px; border: 1px solid rgba(20,40,30,0.2); border-radius: 8px; font-family: inherit; box-sizing: border-box; }
+.contact-form textarea { resize: vertical; }
+.btn-submit { background: var(--primary); color: #FAF8F1; font-weight: 600; font-size: 14.5px; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; margin-top: 4px; font-family: inherit; }
+.form-note { font-size: 11.5px; color: #6B6657; line-height: 1.4; }
+
+/* ---------- Background artwork: aerial bias line (spec DES-09) ----------
+   An inline SVG (_src/partials/bias-art.html) behind the large green
+   sections: a wood curving on its bias from the mat to rest by the jack.
+   Desktop: centred and scaled with the viewport. Phones: smaller and
+   shifted so the jack sits mid-screen. Mirrored on Communications. */
+.has-bias-art { position: relative; overflow: hidden; padding-top: 124px; } /* open band above the content for the artwork */
+.has-bias-art > .container { position: relative; z-index: 1; }
+.bias-art { --art-w: clamp(1200px, 100vw, 1320px); position: absolute; top: calc(var(--art-w) * -0.03); left: 50%; width: var(--art-w); height: auto; transform: translateX(-50%); pointer-events: none; z-index: 0; }
+.has-bias-art--mirror .bias-art { transform: translateX(-50%) scaleX(-1); }
+.bias-art.is-armed .bias-trail, .bias-art.is-armed .bias-wood-rest { visibility: hidden; }
+.bias-art.is-armed .bias-scene { transform: none; }
+@media (max-width: 700px) {
+  .bias-art { --art-w: 760px; transform: translateX(-68.3%); }
+  .has-bias-art--mirror .bias-art { transform: translateX(-31.7%) scaleX(-1); }
+}
+
+/* ---------- Skip link (spec A11Y-06) ---------- */
+.skip-link { position: absolute; left: 16px; top: -100px; z-index: 200; background: #FAF8F1; color: #1C1A10; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 6px; }
+.skip-link:focus { top: 12px; }
+.site-main:focus { outline: none; }

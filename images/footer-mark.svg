@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" fill="none">
+  <!-- Footer watermark (spec DES-10): the club's ring-and-dot mark, with
+       faint ripples like the crown contours in the bias artwork. -->
+  <g stroke="#D9B23E">
+    <circle cx="300" cy="300" r="125" stroke-width="18" stroke-opacity="0.075"/>
+    <circle cx="300" cy="300" r="178" stroke-width="1.2" stroke-opacity="0.07"/>
+    <circle cx="300" cy="300" r="228" stroke-width="1.2" stroke-opacity="0.05"/>
+    <circle cx="300" cy="300" r="276" stroke-width="1.2" stroke-opacity="0.03"/>
+  </g>
+  <circle cx="300" cy="300" r="44" fill="#D9B23E" fill-opacity="0.075"/>
+</svg>
